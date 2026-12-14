@@ -14,4 +14,16 @@
     <string name="receta_no_encontrada">Receta no encontrada</string>
     <string name="buscar_receta">Buscar receta</string>
     <string name="sin_resultados">No se han encontrado recetas</string>
+    <string name="titulo_ajustes" translatable="false">Ajustes</string>
+    <string name="cd_abrir_ajustes" translatable="false">Abrir ajustes</string>
+    <string name="ajuste_tema" translatable="false">Tema</string>
+    <string name="tema_sistema" translatable="false">Igual que el sistema</string>
+    <string name="tema_claro" translatable="false">Claro</string>
+    <string name="tema_oscuro" translatable="false">Oscuro</string>
+    <string name="ajuste_colores_dinamicos" translatable="false">Colores dinámicos</string>
+    <string name="colores_dinamicos_ayuda" translatable="false">Usa los colores del fondo de pantalla. Disponible en Android 12 o superior.</string>
+    <string name="ajuste_orden" translatable="false">Orden de las recetas</string>
+    <string name="orden_nombre" translatable="false">Por nombre</string>
+    <string name="orden_tiempo" translatable="false">Por tiempo de preparación</string>
+    <string name="filtro_todas" translatable="false">Todas</string>
 </resources>

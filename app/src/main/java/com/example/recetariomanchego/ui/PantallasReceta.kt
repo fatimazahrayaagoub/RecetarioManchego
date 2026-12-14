@@ -1,6 +1,7 @@
 package com.example.recetariomanchego.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +19,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,28 +40,47 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recetariomanchego.R
+import com.example.recetariomanchego.data.Ajustes
+import com.example.recetariomanchego.data.CriterioOrden
+import com.example.recetariomanchego.data.Dificultad
 import com.example.recetariomanchego.data.Receta
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListaRecetasScreen(
     viewModel: RecetasViewModel,
+    ajustes: Ajustes,
+    onAbrirAjustes: () -> Unit,
     onVerFicha: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCambiarDificultad: (Dificultad?) -> Unit
 ) {
     val recetas by viewModel.recetas.collectAsStateWithLifecycle()
     val expandidaId by viewModel.expandidaId.collectAsStateWithLifecycle()
 
     var textoBusqueda by rememberSaveable { mutableStateOf("") }
 
-    val recetasFiltradas = recetas.filter {
-        it.nombre.contains(textoBusqueda, ignoreCase = true)
+    val recetasFiltradas = recetas.filter { receta ->
+        receta.nombre.contains(textoBusqueda.trim(), ignoreCase = true) &&
+                (ajustes.dificultad == null || receta.dificultad == ajustes.dificultad)
+    }
+    val visibles = when (ajustes.orden) {
+        CriterioOrden.NOMBRE -> recetasFiltradas.sortedBy { it.nombre }
+        CriterioOrden.TIEMPO -> recetasFiltradas.sortedBy { it.tiempoMinutos }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.titulo_lista)) }
+                title = { Text(stringResource(R.string.titulo_lista)) },
+                actions = {
+                    IconButton(onClick = onAbrirAjustes) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.cd_abrir_ajustes)
+                        )
+                    }
+                }
             )
         }
     ) { padding ->
@@ -88,7 +110,28 @@ fun ListaRecetasScreen(
                 }
             )
 
-            if (recetasFiltradas.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = ajustes.dificultad == null,
+                    onClick = { onCambiarDificultad(null) },
+                    label = { Text(stringResource(R.string.filtro_todas)) }
+                )
+                Dificultad.entries.forEach { nivel ->
+                    FilterChip(
+                        selected = ajustes.dificultad == nivel,
+                        onClick = { onCambiarDificultad(nivel) },
+                        label = { Text(stringResource(nivel.etiquetaRes)) }
+                    )
+                }
+            }
+
+            if (visibles.isEmpty()) {
                 Text(
                     text = stringResource(R.string.sin_resultados),
                     modifier = Modifier.padding(16.dp)
@@ -99,7 +142,7 @@ fun ListaRecetasScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(items = recetasFiltradas, key = { it.id }) { receta ->
+                    items(items = visibles, key = { it.id }) { receta ->
                         TarjetaReceta(
                             receta = receta,
                             expandida = expandidaId == receta.id,
